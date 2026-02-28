@@ -33,11 +33,11 @@ it is not as efficient on the response side as RAG, but with large document libr
 
 **Response:**
 
-Thought for 17.32 seconds
-recoll_search
-Thought for 39.27 seconds
-recoll_search
-Thought for 40.44 seconds
+<br> Thought for 17.32 seconds
+<br> recoll_search
+<br> Thought for 39.27 seconds
+<br> recoll_search
+<br> Thought for 40.44 seconds
 
 ### **In-Depth Summary of Beekeeping**  
 
