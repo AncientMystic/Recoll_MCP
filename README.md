@@ -22,9 +22,33 @@ replace the .whl with your recoll version, it is inscluded with the recoll insta
 
 how is this different from other document processors? RAG processes documents slowly and indexing many documents can be painfully slow, its just not great unless you only have a couple documents. the solution? recoll! recoll indexes up to terabytes of documents with a reliable index that never needs reprocessing or embedding model specific vector databases. 
 
-the MCP requests search results from recoll and returns the top 20 currently. then the LLM can process them and use them to respond. 
+the MCP requests search results from recoll and the LLM can process them to respond.
+
+## Tools
+
+### recoll_search(query, start=0, limit=20, include_content=True)
+
+- `query`: Recoll query syntax search terms.
+- `start`: 0-based offset for pagination.
+- `limit`: 1-200. Defaults to 20, capped to 10 when `include_content=True` (the default) to keep extraction time and response size manageable.
+- `include_content`: if True, includes document text (up to 3000 chars per doc). If False, returns metadata (title/path) only.
+
+Returns `query, start, limit (actual values used), count, total (estimated), results, warning`.
+
+### recoll_debug(query="test", limit=10)
+
+Diagnostic helper. Returns backend status (`recollq_found`, `recoll_python_available`, `confdir`), environment snippet, `which` lookup, a trial `query_run`, and native/WSL `recollq -V` checks. 
 
 it is not as efficient on the response side as RAG, but with large document libraries, i haven't found a single solution that was actually practical or reliable, let alone easy. 
+
+## Troubleshooting
+
+- Build the Recoll index first (`recollindex`). No index = no results, even if the MCP starts cleanly.
+- Non-default index location: set `RECOLL_CONFDIR` env var for the MCP server. The Python API connects with that confdir, and the CLI fallback passes it as `recollq -c <confdir>`.
+- Check backend status with the `recoll_debug` tool: `recollq_found`, `recoll_python_available`, `confdir`, `which` lookup, trial `query_run`, and `recollq -V` version checks.
+- Logs: `recoll_mcp.log` next to `recoll_mcp.py` (1 MB rotating x3, falls back to stderr if unwritable). Set `RECOLL_MCP_DEBUG=1` for verbose payloads.
+- Timeouts: CLI calls use `RECOLL_MCP_CLI_TIMEOUT` (default 30s). Content extraction is 10s per doc, full search aborts with `truncated=True` + `warning` after 120s and returns partial results.
+- CLI fallback uses parseable `recollq -F "url title" -n <start>-<limit>` (skips 2 header lines, base64-decodes fields), with a `recollq -b -n <start>-<limit>` bare-URL fallback. `total` is an estimate.
 
 ## Example using qwen3-1.7b with 32k context: 
 
